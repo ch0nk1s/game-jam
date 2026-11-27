@@ -1,76 +1,79 @@
-import zero.App;
+import zero.Color;
+import zero.GameApp;
 import zero.ui.Button;
 import zero.ui.Column;
-import zero.ui.Label;
-import zero.ui.TextField;
+import zero.ui.Row;
 
-public class Main extends App {
+public class Main extends GameApp {
 
+    private int ticker;
     private int secret;
     private int tries;
     private boolean done;
-
-    private Label message;
-    private TextField input;
+    private String message;
 
     private void newGame() {
-        secret = (int) (Math.random() * 100) + 1;
+        secret = 0;
         tries = 0;
         done = false;
+        message = "Pick a number from 1 to 10.";
     }
 
-    private void guess() {
+    private void guess(int n) {
         if (done) {
-            message.setText("You already won! Click New game.");
             return;
         }
-
-        int g;
-        try {
-            g = Integer.parseInt(input.getText().trim());
-        } catch (NumberFormatException e) {
-            message.setText("Please type a whole number.");
-            return;
+        if (secret == 0) {
+            secret = (ticker % 10) + 1;
         }
-        input.setText("");
         tries++;
-
-        if (g < secret) {
-            message.setText(g + " is too low. Go higher!");
-        } else if (g > secret) {
-            message.setText(g + " is too high. Go lower!");
+        if (n < secret) {
+            message = n + " is too low. Go higher!";
+        } else if (n > secret) {
+            message = n + " is too high. Go lower!";
         } else {
             done = true;
-            message.setText("You got it in " + tries + " tries! Click New game.");
+            message = "You got it in " + tries + " tries! Click New game.";
         }
+    }
+
+    private Button numberButton(int n) {
+        Button b = new Button("" + n);
+        b.onClick(() -> guess(n));
+        return b;
     }
 
     @Override
     public void settings() {
-        size(400, 300);
+        size(500, 200);
         title("Guessing Game");
     }
 
     @Override
     public void setup() {
-        padding(20);
         newGame();
 
-        Label heading = new Label("Guess my number (1-100)");
-        message = new Label("Type a number and click Guess.");
-        input = new TextField();
-        input.setPromptText("Your guess");
-
-        Button guessButton = new Button("Guess");
-        guessButton.onClick(() -> guess());
+        Row top = new Row(numberButton(1), numberButton(2), numberButton(3),
+                numberButton(4), numberButton(5));
+        Row bottom = new Row(numberButton(6), numberButton(7), numberButton(8),
+                numberButton(9), numberButton(10));
 
         Button newButton = new Button("New game");
-        newButton.onClick(() -> {
-            newGame();
-            input.setText("");
-            message.setText("New number picked. Take a guess!");
-        });
+        newButton.onClick(() -> newGame());
 
-        show(new Column(12, heading, input, guessButton, message, newButton));
+        controls(new Column(8, top, bottom, newButton));
+    }
+
+    @Override
+    public void update(double seconds) {
+        ticker++;
+    }
+
+    @Override
+    public void draw() {
+        background(Color.WHITE);
+        fill(Color.BLACK);
+        textSize(22);
+        textCentered(message, width() / 2, height() / 2);
     }
 }
